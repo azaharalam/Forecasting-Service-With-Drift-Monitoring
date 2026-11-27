@@ -50,7 +50,7 @@ def main():
         header(f"Part 2: live pre-training on synthetic data ({args.live_steps} steps)")
         prior = PriorDumpDataLoader(args.data, num_steps=args.live_steps,
                                     batch_size=32, device=device)
-        train(model, prior, lr=4e-3, device=device, print_every=10)
+        train(model, prior, lr=1e-3, device=device, print_every=10, warmup_steps=10)
         print("(this short run is only to show the method; Part 3 uses the full model)")
 
     header("Part 3: prediction on a real dataset (breast cancer)")

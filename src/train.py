@@ -4,6 +4,8 @@
 #   - removed the breast-cancer evaluation inside the training loop
 #   - removed the unused `from sklearn.datasets import *`
 #   - train() returns the loss of every step (for plotting)
+#   - optional learning-rate warm-up (the original lr=4e-3 without warm-up can
+#     collapse to a constant 50/50 prediction; see pretrain.py)
 
 import random
 import time
@@ -32,7 +34,7 @@ def get_default_device():
 
 
 def train(model: NanoTabPFNModel, prior: DataLoader, lr: float = 1e-4,
-          device=None, print_every: int = 25):
+          device=None, print_every: int = 25, warmup_steps: int = 0):
     """
     Pre-trains the model on synthetic datasets from the prior.
     For each synthetic dataset the model sees X (train+test rows) and y_train,
@@ -45,7 +47,8 @@ def train(model: NanoTabPFNModel, prior: DataLoader, lr: float = 1e-4,
     if not device:
         device = get_default_device()
     model.to(device)
-    optimizer = schedulefree.AdamWScheduleFree(model.parameters(), lr=lr, weight_decay=0.0)
+    optimizer = schedulefree.AdamWScheduleFree(model.parameters(), lr=lr, weight_decay=0.0,
+                                               warmup_steps=warmup_steps)
     criterion = nn.CrossEntropyLoss()
 
     model.train()

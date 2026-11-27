@@ -1,6 +1,10 @@
 numpy
+pandas
 torch
 schedulefree
 h5py
 scikit-learn
 matplotlib
+catboost
+openml
+tabpfn==2.2.1

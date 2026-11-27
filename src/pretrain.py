@@ -48,7 +48,8 @@ def main():
     p.add_argument("--data", default="data/300k_150x5_2.h5")
     p.add_argument("--steps", type=int, default=2500)
     p.add_argument("--batch-size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=4e-3)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--warmup", type=int, default=100)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="checkpoints/nanotabpfn.pt")
     args = p.parse_args()
@@ -62,13 +63,14 @@ def main():
     prior = PriorDumpDataLoader(args.data, num_steps=args.steps,
                                 batch_size=args.batch_size, device=device)
     start = time.time()
-    model, losses = train(model, prior, lr=args.lr, device=device)
+    model, losses = train(model, prior, lr=args.lr, device=device, warmup_steps=args.warmup)
     minutes = (time.time() - start) / 60
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"config": MODEL_CONFIG, "state_dict": model.state_dict(),
-                "losses": losses, "steps": len(losses), "train_minutes": minutes}, out)
+                "losses": losses, "steps": len(losses), "lr": args.lr, "warmup": args.warmup,
+                "data": args.data, "train_minutes": minutes}, out)
 
     Path("results").mkdir(exist_ok=True)
     plot_loss(losses, "results/pretrain_loss.png")
