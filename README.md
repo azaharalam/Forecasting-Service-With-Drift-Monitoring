@@ -50,6 +50,7 @@ a fixed training recipe, SOTA baselines and the full evaluation.
 | `src/datasets.py` | Benchmark datasets (same selection rule as the nanoTabPFN paper). |
 | `src/models.py` | nanoTabPFN, TabPFN v2, CatBoost, Random Forest, Logistic Regression. |
 | `src/run_experiments.py` | 5-fold CV x training sizes 25/50/100 % x all models -> `results/results.csv`. |
+| `src/time_models.py` | Clean runtime measurement (median of 5 runs) for Fig. 5. |
 | `src/make_figures.py` | Paper figures (Fig. 3-5) and LaTeX tables (Table I-II). |
 | `src/demo.py` | Midterm live demo. |
 
@@ -74,8 +75,10 @@ python src/check_checkpoint.py checkpoints/ours.pt                             #
 python src/check_checkpoint.py checkpoints/original.pt
 python src/run_experiments.py --nano "nanoTabPFN (our prior)=checkpoints/ours.pt" \
                               --nano "nanoTabPFN (original prior)=checkpoints/original.pt"
-python src/make_figures.py --ckpt "our prior=checkpoints/ours.pt" \
-                           --ckpt "original prior=checkpoints/original.pt"
+python src/time_models.py --nano "nanoTabPFN (our prior)=checkpoints/ours.pt" \\
+                           --nano "nanoTabPFN (original prior)=checkpoints/original.pt"
+python src/make_figures.py --ckpt "Our prior=checkpoints/ours.pt" \
+                           --ckpt "Original prior=checkpoints/original.pt"
 ```
 Results, figures and tables are written to `results/`.
 

@@ -1,0 +1,55 @@
+dataset,model,median_s,params
+Bank_Customer_Churn,nanoTabPFN (our prior),0.024578781973104924,356066.0
+Bank_Customer_Churn,nanoTabPFN (original prior),0.024586741987150162,356066.0
+Bank_Customer_Churn,TabPFN v2,2.03987863502698,7244554.0
+Bank_Customer_Churn,CatBoost,0.6830721900332719,
+Bank_Customer_Churn,Random Forest,0.17608631495386362,
+Bank_Customer_Churn,Logistic Regression,0.005548261979129165,
+blood-transfusion-service-center,nanoTabPFN (our prior),0.011832088988739997,356066.0
+blood-transfusion-service-center,nanoTabPFN (original prior),0.010663683991879225,356066.0
+blood-transfusion-service-center,TabPFN v2,1.7555455550318584,7244554.0
+blood-transfusion-service-center,CatBoost,0.7490380309754983,
+blood-transfusion-service-center,Random Forest,0.2329868350061588,
+blood-transfusion-service-center,Logistic Regression,0.00457540899515152,
+diabetes,nanoTabPFN (our prior),0.021984254010021687,356066.0
+diabetes,nanoTabPFN (original prior),0.025985436979681253,356066.0
+diabetes,TabPFN v2,2.469347045000177,7244554.0
+diabetes,CatBoost,0.8749004699639045,
+diabetes,Random Forest,0.1758653080323711,
+diabetes,Logistic Regression,0.005233312025666237,
+E-CommereShippingData,nanoTabPFN (our prior),0.02306361001683399,356066.0
+E-CommereShippingData,nanoTabPFN (original prior),0.023436044983100146,356066.0
+E-CommereShippingData,TabPFN v2,3.0032838620245457,7244554.0
+E-CommereShippingData,CatBoost,0.8765920620062388,
+E-CommereShippingData,Random Forest,0.19515766500262544,
+E-CommereShippingData,Logistic Regression,0.00871075299801305,
+tic-tac-toe,nanoTabPFN (our prior),0.021505908982362598,356066.0
+tic-tac-toe,nanoTabPFN (original prior),0.02989212900865823,356066.0
+tic-tac-toe,TabPFN v2,2.079451576981228,7244554.0
+tic-tac-toe,CatBoost,0.6358467829995789,
+tic-tac-toe,Random Forest,0.18339005502639338,
+tic-tac-toe,Logistic Regression,0.00408796698320657,
+electricity,nanoTabPFN (our prior),0.03549467999255285,356066.0
+electricity,nanoTabPFN (original prior),0.022897520975675434,356066.0
+electricity,TabPFN v2,2.5731320719933137,7244554.0
+electricity,CatBoost,0.930265964998398,
+electricity,Random Forest,0.21225429000332952,
+electricity,Logistic Regression,0.026572475966531783,
+phoneme,nanoTabPFN (our prior),0.02081665600417182,356066.0
+phoneme,nanoTabPFN (original prior),0.018526091997046024,356066.0
+phoneme,TabPFN v2,1.9969003890291788,7244554.0
+phoneme,CatBoost,0.9884869770030491,
+phoneme,Random Forest,0.19851411797571927,
+phoneme,Logistic Regression,0.009172249992843717,
+ilpd,nanoTabPFN (our prior),0.041128551005385816,356066.0
+ilpd,nanoTabPFN (original prior),0.024032972985878587,356066.0
+ilpd,TabPFN v2,2.712954810995143,7244554.0
+ilpd,CatBoost,0.8216529790079221,
+ilpd,Random Forest,0.17526523396372795,
+ilpd,Logistic Regression,0.010468410036992282,
+banknote-authentication,nanoTabPFN (our prior),0.010374304954893887,356066.0
+banknote-authentication,nanoTabPFN (original prior),0.01054791797650978,356066.0
+banknote-authentication,TabPFN v2,1.8901497829938307,7244554.0
+banknote-authentication,CatBoost,0.967884540965315,
+banknote-authentication,Random Forest,0.17519853898556903,
+banknote-authentication,Logistic Regression,0.004559402004815638,

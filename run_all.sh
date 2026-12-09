@@ -8,5 +8,7 @@ python src/check_checkpoint.py checkpoints/ours.pt
 python src/check_checkpoint.py checkpoints/original.pt
 python src/run_experiments.py --nano "nanoTabPFN (our prior)=checkpoints/ours.pt" \
                               --nano "nanoTabPFN (original prior)=checkpoints/original.pt"
-python src/make_figures.py --ckpt "our prior=checkpoints/ours.pt" \
-                           --ckpt "original prior=checkpoints/original.pt"
+python src/time_models.py --nano "nanoTabPFN (our prior)=checkpoints/ours.pt" \
+                           --nano "nanoTabPFN (original prior)=checkpoints/original.pt"
+python src/make_figures.py --ckpt "Our prior=checkpoints/ours.pt" \
+                           --ckpt "Original prior=checkpoints/original.pt"

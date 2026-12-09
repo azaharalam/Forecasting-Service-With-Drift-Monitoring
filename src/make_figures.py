@@ -25,10 +25,16 @@ import numpy as np
 import pandas as pd
 import torch
 
-plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "legend.fontsize": 7,
-                     "font.family": "serif", "pdf.fonttype": 42})
+# IEEE papers use Times; STIX is a free Times-compatible font that ships with matplotlib
+plt.rcParams.update({"font.family": "serif",
+                     "font.serif": ["Times New Roman", "Times", "STIXGeneral"],
+                     "mathtext.fontset": "stix",
+                     "font.size": 8, "axes.titlesize": 8, "axes.titleweight": "bold",
+                     "axes.labelsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8,
+                     "legend.fontsize": 7, "pdf.fonttype": 42, "ps.fonttype": 42})
 ONE_COL, TWO_COL = 3.5, 7.16
 OUT = Path("results")
+RESULTS = "results/results.csv"
 
 STYLE = {  # fixed colour and marker per model across all figures
     "TabPFN v2": ("#1b9e77", "s"),
@@ -60,9 +66,9 @@ def fig_pretraining(ckpts):
         c = NANO_COLORS[i % len(NANO_COLORS)]
         ax.plot(losses, color=c, alpha=0.15, lw=0.6)
         ax.plot(np.arange(w - 1, len(losses)), smooth, color=c, label=name)
-    ax.axhline(np.log(2), color="gray", ls="--", lw=0.8, label="random guess (ln 2)")
-    ax.set(xlabel="pre-training step", ylabel="cross-entropy loss")
-    ax.legend(frameon=False, loc="center right")
+    ax.axhline(np.log(2), color="gray", ls="--", lw=0.8, label="Random guess")
+    ax.set(title="Pre-training loss", xlabel="Pre-training step", ylabel="Cross-entropy loss")
+    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.0, 0.9))
     ax.grid(alpha=0.3)
     save(fig, "fig3_pretraining")
 
@@ -74,7 +80,7 @@ def per_fold_means(df, metric):
 
 def fig_training_size(df, models, nano):
     fig, axes = plt.subplots(1, 2, figsize=(TWO_COL, 2.3))
-    for ax, metric, label in [(axes[0], "roc_auc", "ROC AUC"), (axes[1], "accuracy", "accuracy")]:
+    for ax, metric, label in [(axes[0], "roc_auc", "ROC AUC"), (axes[1], "accuracy", "Accuracy")]:
         g = per_fold_means(df, metric).groupby(["model", "fraction"])[metric].agg(["mean", "std"])
         for i, m in enumerate(models):
             if m not in g.index.get_level_values(0):
@@ -84,17 +90,20 @@ def fig_training_size(df, models, nano):
             offset = (i - (len(models) - 1) / 2) * 1.5  # small shift so error bars don't overlap
             ax.errorbar(s.index * 100 + offset, s["mean"], yerr=s["std"], color=c, marker=mk,
                         ms=4, capsize=2, lw=1.2, label=m)
-        ax.set(xlabel="training data used (%)", ylabel=f"mean {label}",
+        ax.set(title=f"{label} vs. training size", xlabel="Training data used (%)", ylabel=f"Mean {label}",
                xticks=sorted(df.fraction.unique() * 100))
         ax.grid(alpha=0.3)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=len(l), frameon=False, bbox_to_anchor=(0.5, 1.08))
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.2))
     save(fig, "fig4_training_size")
 
 
 def fig_runtime(df, models, nano):
     full = df[df.fraction == df.fraction.max()]
     g = full.groupby("model")[["roc_auc", "total_s"]].mean()
+    timing = Path(RESULTS).parent / "timing.csv"
+    if timing.exists():  # clean median timings from time_models.py
+        g["total_s"] = pd.read_csv(timing).groupby("model")["median_s"].mean()
     fig, ax = plt.subplots(figsize=(ONE_COL, 2.4))
     for m in models:
         if m not in g.index:
@@ -102,7 +111,7 @@ def fig_runtime(df, models, nano):
         c, mk = style(m, nano)
         ax.scatter(g.loc[m, "total_s"], g.loc[m, "roc_auc"], color=c, marker=mk, s=40, label=m)
     ax.set_xscale("log")
-    ax.set(xlabel="fit + predict time per split (s, log scale)", ylabel="mean ROC AUC")
+    ax.set(title="ROC AUC vs. runtime", xlabel="Fit + predict time per split (s)", ylabel="Mean ROC AUC")
     ax.legend(frameon=False, loc="best")
     ax.grid(alpha=0.3, which="both")
     save(fig, "fig5_auc_vs_runtime")
@@ -113,13 +122,15 @@ def latex_escape(s):
 
 
 def table_datasets(info):
-    cols = ["name", "openml_dataset", "rows_used", "features", "minority_pct"]
-    head = ["Dataset", "OpenML ID", "Rows", "Features", "Minority (\\%)"]
+    limit = int(info["feature_limit"].iloc[0]) if "feature_limit" in info else 10
+    cols = ["name", "suite", "openml_dataset", "features", "minority_pct"]
+    head = ["Dataset", "Suite", "OpenML ID", "Features", "Minority (\\%)"]
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Benchmark datasets (binary, $\leq$10 features, subsampled to 200 rows).}",
-             r"\label{tab:datasets}", r"\begin{tabular}{lrrrr}", r"\toprule",
+             r"\caption{Benchmark datasets. All are binary with at most " + str(limit)
+             + r" features and are subsampled to 200 rows.}",
+             r"\label{tab:datasets}", r"\begin{tabular}{llrrr}", r"\toprule",
              " & ".join(head) + r" \\", r"\midrule"]
-    for _, r in info[cols].iterrows():
+    for _, r in info[[c for c in cols if c in info]].iterrows():
         lines.append(" & ".join(latex_escape(v) for v in r.values) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (OUT / "table1_datasets.tex").write_text("\n".join(lines))
@@ -157,6 +168,8 @@ def main():
     p.add_argument("--results", default="results/results.csv")
     p.add_argument("--ckpt", action="append", default=[], help='"label=checkpoint_path"')
     a = p.parse_args()
+    global RESULTS
+    RESULTS = a.results
     OUT.mkdir(exist_ok=True)
 
     ckpts = dict(s.split("=", 1) for s in a.ckpt)

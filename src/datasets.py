@@ -1,11 +1,15 @@
 """
 Benchmark datasets.
 
-Default ("openml"): the same selection rule as the nanoTabPFN paper -
-TabArena v0.1 classification tasks that are binary, have at most 10 features,
-no missing values and a minority class of at least 2.5 %; each dataset is
-subsampled (stratified) to 200 rows. Needs internet on first run; OpenML
-caches the files afterwards.
+Default ("openml"): tasks from two OpenML benchmark suites, TabArena v0.1
+(used by the nanoTabPFN paper) and OpenML-CC18, filtered with the nanoTabPFN
+rule: binary, at most 10 features, no missing values. We additionally require
+a minority class of at least 12.5 %, so that every test fold (40 of 200 rows)
+contains at least 5 minority examples; with fewer, ROC AUC per fold is mostly
+noise. Datasets present in both suites are used once. Each dataset is
+subsampled (stratified) to 200 rows. If fewer than 8 datasets pass, the
+feature limit is relaxed to 15, then 20. Needs internet on the first run;
+OpenML caches the files afterwards.
 
 "offline": sklearn breast cancer + synthetic stand-ins, only for testing the
 code without internet. Never report these as results.
@@ -13,7 +17,6 @@ code without internet. Never report these as results.
 
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, OrdinalEncoder
 
@@ -50,28 +53,47 @@ def _subsample(X, y, n, seed=0):
     return X, y
 
 
-def load_openml(max_features=10, n_rows=200, min_minority=2.5):
+OPENML_CC18_SUITE = 99
+
+
+def candidate_tasks():
+    """(suite name, task id) for TabArena v0.1 first, then OpenML-CC18."""
+    import openml
+    tasks = [("TabArena", t) for t in TABARENA_V01_TASKS]
+    try:
+        tasks += [("CC18", t) for t in openml.study.get_suite(OPENML_CC18_SUITE).tasks]
+    except Exception as e:
+        print(f"[warn] could not load OpenML-CC18 suite: {e}")
+    return tasks
+
+
+def load_openml(max_features=10, n_rows=200, min_minority=12.5):
     import openml
     from openml.tasks import TaskType
 
     datasets, info = {}, []
-    for tid in TABARENA_V01_TASKS:
-        task = openml.tasks.get_task(tid, download_splits=False)
-        if task.task_type_id != TaskType.SUPERVISED_CLASSIFICATION:
+    for suite, tid in candidate_tasks():
+        try:
+            task = openml.tasks.get_task(tid, download_splits=False)
+            if task.task_type_id != TaskType.SUPERVISED_CLASSIFICATION:
+                continue
+            ds = task.get_dataset(download_data=False)
+        except Exception as e:
+            print(f"[warn] skipping task {tid}: {e}")
             continue
-        ds = task.get_dataset(download_data=False)
         q = ds.qualities
-        # same rule as the nanoTabPFN notebook (OpenML counts the target as a feature)
+        # nanoTabPFN rule (OpenML counts the target as a feature) + minority >= 12.5 %
         if (q["NumberOfFeatures"] > max_features or q["NumberOfClasses"] != 2
                 or q["PercentageOfInstancesWithMissingValues"] > 0
-                or q["MinorityClassPercentage"] < min_minority):
+                or q["MinorityClassPercentage"] < min_minority
+                or ds.name.lower() in {d.lower() for d in datasets}):
             continue
         X, y, _, _ = ds.get_data(target=task.target_name, dataset_format="dataframe")
         X, y = _subsample(X, y, n_rows)
         y = LabelEncoder().fit_transform(y)
         X = _encode_features(X.reset_index(drop=True))
         datasets[ds.name] = (X, y)
-        info.append(dict(name=ds.name, openml_task=tid, openml_dataset=ds.dataset_id,
+        info.append(dict(name=ds.name, suite=suite, openml_task=tid, openml_dataset=ds.dataset_id,
                          original_rows=int(q["NumberOfInstances"]), rows_used=len(y),
                          features=X.shape[1], minority_pct=round(100 * min(y.mean(), 1 - y.mean()), 1)))
     return datasets, pd.DataFrame(info)
@@ -95,5 +117,15 @@ def load_offline(n_rows=200):
     return datasets, info
 
 
-def load_datasets(source="openml", **kw):
-    return load_openml(**kw) if source == "openml" else load_offline()
+def load_datasets(source="openml", min_datasets=8, **kw):
+    """At least `min_datasets` benchmarks: if <= 10 features gives fewer,
+    the feature limit is relaxed to 15, then 20."""
+    if source != "openml":
+        return load_offline()
+    for limit in (10, 15, 20):
+        datasets, info = load_openml(max_features=limit, **kw)
+        print(f"feature limit {limit}: {len(datasets)} datasets")
+        if len(datasets) >= min_datasets:
+            break
+    info["feature_limit"] = limit
+    return datasets, info

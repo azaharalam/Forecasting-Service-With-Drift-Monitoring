@@ -1,0 +1,10 @@
+name,suite,openml_task,openml_dataset,original_rows,rows_used,features,minority_pct,feature_limit
+Bank_Customer_Churn,TabArena,363619,46911,10000,200,10,20.5,15
+blood-transfusion-service-center,TabArena,363621,46913,748,200,4,24.0,15
+diabetes,TabArena,363629,46921,768,200,8,35.0,15
+E-CommereShippingData,TabArena,363632,46924,10999,200,10,40.5,15
+tic-tac-toe,CC18,49,50,958,200,9,34.5,15
+electricity,CC18,219,151,45312,200,8,42.5,15
+phoneme,CC18,9952,1489,5404,200,5,29.5,15
+ilpd,CC18,9971,1480,583,200,10,28.5,15
+banknote-authentication,CC18,10093,1462,1372,200,4,44.5,15
